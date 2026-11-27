@@ -1,0 +1,17 @@
+{
+  "name": "KART. — Compras y Presupuesto",
+  "short_name": "KART.",
+  "description": "App minimalista para planificar compras, tachar productos con precio real y controlar tu presupuesto.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#67be1b",
+  "icons": [
+    {
+      "src": "./logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

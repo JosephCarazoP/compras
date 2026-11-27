@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#67be1b" />
+  <meta name="description" content="KART. — App minimalista para planificar tus compras del hogar, tachar productos con precio real y controlar tu presupuesto." />
+  <title>KART. — Compras y Presupuesto</title>
+  <link rel="icon" type="image/svg+xml" href="./logo.svg" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- ===================================================================
+       AUTH VIEW (Sign In / Create Account)
+  =================================================================== -->
+  <main id="auth-screen" class="auth-screen" aria-label="Acceso a KART">
+    <div class="auth-shell">
+      <div class="auth-brand">
+        <div class="logo-box logo-box--lg" aria-hidden="true">
+          <img src="./logo.svg" alt="KART Logo" width="52" height="52" />
+        </div>
+        <h1 class="wordmark wordmark--lg">KART<span class="dot">.</span></h1>
+        <p class="auth-tagline">Planifica en casa. Controla cada centavo en el súper.</p>
+      </div>
+
+      <section class="card auth-card">
+        <div class="segmented" role="tablist" aria-label="Tipo de acceso">
+          <button type="button" class="segmented__btn is-active" data-auth-tab="login" role="tab" aria-selected="true">
+            Iniciar sesión
+          </button>
+          <button type="button" class="segmented__btn" data-auth-tab="register" role="tab" aria-selected="false">
+            Crear cuenta
+          </button>
+        </div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="form-stack" novalidate>
+          <div id="local-accounts-hint" class="accounts-hint hidden"></div>
+
+          <div class="field">
+            <label class="field__label" for="login-email">Correo electrónico</label>
+            <input id="login-email" name="email" type="email" class="input" placeholder="tu@correo.com" autocomplete="email" required />
+            <p class="field__error" data-error-for="login-email"></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="login-password">Contraseña</label>
+            <div class="input-password">
+              <input id="login-password" name="password" type="password" class="input" placeholder="••••••••" autocomplete="current-password" required />
+              <button type="button" class="icon-btn input-password__toggle" data-toggle-pwd="login-password" aria-label="Mostrar u ocultar contraseña">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              </button>
+            </div>
+            <p class="field__error" data-error-for="login-password"></p>
+          </div>
+
+          <p class="form-alert hidden" id="login-form-error" role="alert"></p>
+
+          <button type="submit" class="btn btn--primary btn--full" id="login-submit-btn">
+            Entrar a mi lista
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="register-form" class="form-stack hidden" novalidate>
+          <div class="field">
+            <label class="field__label" for="reg-name">Tu nombre</label>
+            <input id="reg-name" name="displayName" type="text" class="input" placeholder="Ej. Ana García" maxlength="40" autocomplete="name" required />
+            <p class="field__error" data-error-for="reg-name"></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="reg-email">Correo electrónico</label>
+            <input id="reg-email" name="email" type="email" class="input" placeholder="tu@correo.com" maxlength="120" autocomplete="email" required />
+            <p class="field__error" data-error-for="reg-email"></p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label class="field__label" for="reg-password">Contraseña</label>
+              <div class="input-password">
+                <input id="reg-password" name="password" type="password" class="input" placeholder="Mín. 6 caracteres" autocomplete="new-password" required />
+                <button type="button" class="icon-btn input-password__toggle" data-toggle-pwd="reg-password" aria-label="Mostrar u ocultar contraseña">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <div class="strength-bar" id="reg-pwd-strength" aria-live="polite">
+                <span class="strength-bar__track"><span class="strength-bar__fill"></span></span>
+                <span class="strength-bar__label"></span>
+              </div>
+              <p class="field__error" data-error-for="reg-password"></p>
+            </div>
+
+            <div class="field">
+              <label class="field__label" for="reg-confirm">Confirmar</label>
+              <input id="reg-confirm" name="confirmPassword" type="password" class="input" placeholder="Repite tu clave" autocomplete="new-password" required />
+              <p class="field__error" data-error-for="reg-confirm"></p>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="reg-currency">Moneda</label>
+            <select id="reg-currency" name="currency" class="input select">
+              <option value="₡" selected>₡ (Colones)</option>
+              <option value="$">$ (USD / Pesos)</option>
+              <option value="MX$">MX$ (Peso MX)</option>
+              <option value="€">€ (Euro)</option>
+              <option value="COP$">COP$ (Peso CO)</option>
+              <option value="S/">S/ (Sol PE)</option>
+              <option value="Q">Q (Quetzal)</option>
+              <option value="ARS$">ARS$ (Peso AR)</option>
+              <option value="£">£ (Libra)</option>
+            </select>
+          </div>
+
+          <p class="form-alert hidden" id="register-form-error" role="alert"></p>
+
+          <button type="submit" class="btn btn--primary btn--full" id="register-submit-btn">
+            Crear mi cuenta
+          </button>
+        </form>
+      </section>
+    </div>
+  </main>
+
+  <!-- ===================================================================
+       MAIN APP SHELL
+  =================================================================== -->
+  <div id="app-shell" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar__inner">
+        <a href="#compra" class="topbar__brand" data-nav="compra">
+          <div class="logo-box logo-box--sm">
+            <img src="./logo.svg" alt="KART Logo" width="28" height="28" />
+          </div>
+          <span class="wordmark">KART<span class="dot">.</span></span>
+        </a>
+
+        <nav class="topbar__nav" aria-label="Navegación principal">
+          <button type="button" class="nav-link is-active" data-nav="compra">
+            Mi Compra <span class="nav-badge hidden" id="nav-badge-compra">0</span>
+          </button>
+          <button type="button" class="nav-link" data-nav="historial">
+            Historial <span class="nav-badge hidden" id="nav-badge-historial">0</span>
+          </button>
+          <button type="button" class="nav-link" data-nav="cuenta">
+            Cuenta
+          </button>
+        </nav>
+
+        <div class="topbar__actions">
+          <button type="button" class="pill-btn" id="btn-open-calc" title="Abrir calculadora">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="16" height="20" x="4" y="2" rx="2"/><line x1="8" x2="16" y1="6" y2="6"/><line x1="16" x2="16" y1="14" y2="18"/><path d="M16 10h.01"/><path d="M12 10h.01"/><path d="M8 10h.01"/><path d="M12 14h.01"/><path d="M8 14h.01"/><path d="M12 18h.01"/><path d="M8 18h.01"/></svg>
+            <span>Calc</span>
+          </button>
+          <button type="button" class="avatar-btn" data-nav="cuenta" id="header-user-btn" title="Mi cuenta">
+            <span id="header-user-initials">U</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <!-- =============================================================
+           VIEW 1: MI COMPRA (Realizar compras -> Planificar -> Comprar)
+      ============================================================= -->
+      <section id="view-compra" class="view-section">
+        <!-- Simple Start Screen -->
+        <section class="start-hero card hidden" id="compra-start-screen">
+          <div class="logo-box logo-box--lg" aria-hidden="true">
+            <img src="./logo.svg" alt="" width="48" height="48" />
+          </div>
+          <h2 class="start-hero__title">¿Listo para ir de compras?</h2>
+          <p class="start-hero__desc">
+            Crea tu lista, define tu presupuesto de hoy y ve tachando cada producto mientras compras para saber exactamente cuánto vas gastando.
+          </p>
+          <button type="button" class="btn btn--primary btn--hero" id="btn-start-shopping">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+            Realizar compras
+          </button>
+        </section>
+
+        <!-- Active Shopping Workspace -->
+        <div id="compra-workspace" class="view-section">
+        <!-- Sticky Live Budget HUD -->
+        <div class="hud-card" id="budget-hud">
+          <div class="hud-top">
+            <div class="hud-title-wrap">
+              <button type="button" class="hud-title-btn" id="btn-edit-session" title="Editar título y presupuesto">
+                <h2 class="hud-title" id="hud-list-title">Compra de la semana</h2>
+                <svg class="hud-edit-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+              </button>
+              <span class="hud-subtitle" id="hud-mode-hint">Prepara tu lista antes de salir</span>
+            </div>
+
+            <div class="mode-switch" role="group" aria-label="Modo de compra">
+              <button type="button" class="mode-switch__btn is-active" data-set-mode="planning">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                Planificar
+              </button>
+              <button type="button" class="mode-switch__btn" data-set-mode="shopping">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+                En el Súper
+              </button>
+            </div>
+          </div>
+
+          <div class="hud-metrics">
+            <div class="hud-metric">
+              <span class="hud-metric__label">En carrito (real)</span>
+              <span class="hud-metric__value tabular" id="hud-spent">$0.00</span>
+            </div>
+
+            <div class="hud-metric">
+              <span class="hud-metric__label" id="hud-remaining-label">Disponible</span>
+              <span class="hud-metric__value tabular is-healthy" id="hud-remaining">$150.00</span>
+            </div>
+
+            <div class="hud-metric hud-metric--budget">
+              <span class="hud-metric__label">Presupuesto</span>
+              <button type="button" class="hud-budget-trigger tabular" id="btn-quick-budget" title="Cambiar presupuesto">
+                <span id="hud-budget">$150.00</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>
+              </button>
+              <span class="hud-metric__sub tabular" id="hud-projected">Proyección: $0.00</span>
+            </div>
+          </div>
+
+          <div class="hud-progress">
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="hud-progress-track">
+              <div class="progress-fill" id="hud-progress-fill" style="width: 0%"></div>
+            </div>
+            <div class="hud-progress__meta">
+              <span class="tabular" id="hud-percent-text">0% del presupuesto</span>
+              <span class="tabular" id="hud-count-text">0 de 0 artículos tachados</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Planning Add Form Card -->
+        <section class="card add-card" id="planning-add-card">
+          <div class="add-card__header">
+            <h3 class="section-title">Agregar a mi lista</h3>
+            <span class="helper-chip">Precio estimado opcional</span>
+          </div>
+
+          <form id="add-item-form" class="add-form" novalidate>
+            <div class="add-grid-top">
+              <div class="field add-field--name">
+                <label class="field__label" for="item-name">Producto</label>
+                <input id="item-name" name="name" type="text" class="input" list="past-products-datalist" placeholder="Ej. Leche entera, Aguacates, Arroz..." maxlength="60" autocomplete="off" required />
+                <datalist id="past-products-datalist"></datalist>
+                <p class="field__error" data-error-for="item-name"></p>
+              </div>
+
+              <div class="field add-field--qty">
+                <label class="field__label" for="item-qty">Cantidad</label>
+                <input id="item-qty" name="quantity" type="text" inputmode="decimal" class="input tabular" value="1" placeholder="1" required />
+                <p class="field__error" data-error-for="item-qty"></p>
+              </div>
+
+              <div class="field add-field--unit">
+                <label class="field__label" for="item-unit">Unidad</label>
+                <select id="item-unit" name="unit" class="input select"></select>
+              </div>
+            </div>
+
+            <div class="add-grid-bottom">
+              <div class="field">
+                <label class="field__label" for="item-category">Categoría (escribe o elige)</label>
+                <input id="item-category" name="category" type="text" class="input" list="user-categories-datalist" placeholder="Ej. Verduras, Carnes, Aseo..." maxlength="35" autocomplete="off" />
+                <datalist id="user-categories-datalist"></datalist>
+                <p class="field__error" data-error-for="item-category"></p>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="item-est-price">Precio est. / unidad (opcional)</label>
+                <input id="item-est-price" name="estimatedUnitPrice" type="text" inputmode="decimal" class="input tabular" placeholder="0.00" />
+                <p class="field__error" data-error-for="item-est-price"></p>
+              </div>
+
+              <div class="add-submit-wrap">
+                <button type="submit" class="btn btn--primary btn--full">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                  Agregar
+                </button>
+              </div>
+            </div>
+
+            <!-- Saved User Categories Quick Chips -->
+            <div id="saved-categories-quick" class="saved-cats hidden"></div>
+
+            <!-- Smart Duplicate Banner -->
+            <div id="duplicate-banner" class="duplicate-banner hidden" role="status">
+              <div class="duplicate-banner__text" id="duplicate-banner-text"></div>
+              <div class="duplicate-banner__actions">
+                <button type="button" class="btn btn--sm btn--primary" id="btn-dup-merge">Sumar cantidad</button>
+                <button type="button" class="btn btn--sm btn--ghost" id="btn-dup-add">Agregar aparte</button>
+                <button type="button" class="icon-btn" id="btn-dup-dismiss" aria-label="Cerrar aviso">✕</button>
+              </div>
+            </div>
+
+            <p class="form-alert hidden" id="add-item-form-error" role="alert"></p>
+          </form>
+        </section>
+
+        <!-- Shopping Mode Action Strip -->
+        <section class="shopping-bar hidden" id="shopping-mode-bar">
+          <div class="shopping-bar__info">
+            <span class="shopping-pulse" aria-hidden="true"></span>
+            <div>
+              <strong>Modo En el Súper activo</strong>
+              <p>Toca cualquier artículo para ingresar su precio real y tacharlo.</p>
+            </div>
+          </div>
+          <button type="button" class="btn btn--primary" id="btn-open-unplanned">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            Imprevisto
+          </button>
+        </section>
+
+        <!-- List Controls Toolbar -->
+        <div class="list-toolbar" id="list-toolbar">
+          <div class="search-input-wrap">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <input type="search" id="list-search" class="input input--search" placeholder="Buscar en tu lista..." />
+          </div>
+
+          <div class="toolbar-actions">
+            <button type="button" class="btn btn--sm btn--ghost" id="btn-toggle-group">
+              Por categoría
+            </button>
+            <button type="button" class="btn btn--sm btn--ghost" id="btn-clear-list" title="Vaciar lista">
+              Vaciar
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Category Filter Pills -->
+        <div class="chip-scroll hidden" id="list-category-chips" aria-label="Filtrar por categoría"></div>
+
+        <!-- Pending Items List -->
+        <section class="list-section" id="pending-section">
+          <div class="list-section__head">
+            <h3 class="section-title">Pendientes <span class="count-pill" id="pending-count-pill">0</span></h3>
+            <span class="list-section__meta tabular" id="pending-est-meta"></span>
+          </div>
+          <div id="pending-list-container" class="items-stack"></div>
+        </section>
+
+        <!-- Checked Items (In Cart) List -->
+        <section class="list-section hidden" id="checked-section">
+          <div class="list-section__head">
+            <h3 class="section-title">
+              En el carrito <span class="count-pill count-pill--green" id="checked-count-pill">0</span>
+            </h3>
+            <span class="list-section__meta tabular" id="checked-total-meta"></span>
+          </div>
+          <div id="checked-list-container" class="items-stack"></div>
+        </section>
+
+        <!-- Empty State -->
+        <section class="empty-state hidden" id="list-empty-state">
+          <div class="empty-state__icon" aria-hidden="true">
+            <img src="./logo.svg" alt="" width="48" height="48" />
+          </div>
+          <h3>Tu lista está limpia</h3>
+          <p>Agrega los productos que necesitas comprar en casa antes de ir al supermercado.</p>
+          <button type="button" class="btn btn--outline" id="btn-load-sample">
+            Cargar lista básica de ejemplo
+          </button>
+        </section>
+
+        <!-- Planning Ready Banner -->
+        <div class="ready-bar hidden" id="planning-ready-bar">
+          <span class="ready-bar__text" id="planning-ready-text">¿Lista terminada?</span>
+          <button type="button" class="btn btn--primary" id="btn-go-shopping">
+            Listo, ir a comprar →
+          </button>
+        </div>
+
+        <!-- Sticky Bottom Checkout Bar -->
+        <div class="checkout-dock hidden" id="checkout-dock">
+          <div class="checkout-dock__inner">
+            <div class="checkout-dock__summary">
+              <span class="checkout-dock__label" id="dock-items-label">0 artículos en carrito</span>
+              <strong class="checkout-dock__total tabular" id="dock-total-amount">₡0.00</strong>
+            </div>
+            <button type="button" class="btn btn--dark" id="btn-open-finalize">
+              Finalizar y Factura
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </button>
+          </div>
+        </div>
+        </div>
+      </section>
+
+      <!-- =============================================================
+           VIEW 2: HISTORIAL DE COMPRAS
+      ============================================================= -->
+      <section id="view-historial" class="view-section hidden">
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">Historial de compras</h2>
+            <p class="page-subtitle">Controla tu evolución de gastos por fecha y reutiliza listas pasadas.</p>
+          </div>
+          <button type="button" class="btn btn--outline btn--sm" id="btn-export-csv">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            Exportar CSV
+          </button>
+        </div>
+
+        <!-- History KPI Cards -->
+        <div class="kpi-grid">
+          <article class="kpi-card">
+            <span class="kpi-card__label">Total gastado</span>
+            <strong class="kpi-card__value tabular" id="hist-kpi-spent">$0.00</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-card__label">Compras</span>
+            <strong class="kpi-card__value tabular" id="hist-kpi-count">0</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-card__label">Promedio / compra</span>
+            <strong class="kpi-card__value tabular" id="hist-kpi-avg">$0.00</strong>
+          </article>
+          <article class="kpi-card">
+            <span class="kpi-card__label">Balance vs. presupuesto</span>
+            <strong class="kpi-card__value tabular" id="hist-kpi-balance">$0.00</strong>
+          </article>
+        </div>
+
+        <!-- Spending Analytics (Top Categories & Products) -->
+        <div id="history-analytics" class="analytics-grid hidden">
+          <section class="card analytics-card">
+            <h3 class="section-title">En qué categorías gastas más</h3>
+            <div id="analytics-top-categories" class="analytics-list"></div>
+          </section>
+          <section class="card analytics-card">
+            <h3 class="section-title">Productos en los que más gastas</h3>
+            <div id="analytics-top-products" class="analytics-list"></div>
+          </section>
+        </div>
+
+        <!-- History Filters -->
+        <section class="card filter-card">
+          <div class="filter-row">
+            <div class="search-input-wrap filter-search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="search" id="hist-search" class="input input--search" placeholder="Buscar por título, tienda o producto..." />
+            </div>
+
+            <div class="date-pair">
+              <div class="field field--compact">
+                <label class="field__label" for="hist-from">Desde</label>
+                <input type="date" id="hist-from" class="input" />
+              </div>
+              <div class="field field--compact">
+                <label class="field__label" for="hist-to">Hasta</label>
+                <input type="date" id="hist-to" class="input" />
+              </div>
+            </div>
+          </div>
+
+          <div class="filter-presets">
+            <button type="button" class="chip is-active" data-hist-range="all">Todo</button>
+            <button type="button" class="chip" data-hist-range="month">Este mes</button>
+            <button type="button" class="chip" data-hist-range="30d">Últimos 30 días</button>
+            <button type="button" class="chip" data-hist-range="90d">Últimos 90 días</button>
+          </div>
+
+          <p class="form-alert hidden" id="hist-date-error" role="alert"></p>
+        </section>
+
+        <!-- Timeline Container -->
+        <div id="history-timeline" class="history-timeline"></div>
+
+        <!-- Empty History State -->
+        <section class="empty-state hidden" id="history-empty-state">
+          <div class="empty-state__icon" aria-hidden="true">
+            <svg width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#67be1b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="4" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="m9 16 2 2 4-4"/></svg>
+          </div>
+          <h3 id="history-empty-title">Sin compras registradas</h3>
+          <p id="history-empty-desc">Cuando finalices tu primera compra en "Mi Compra", aparecerá aquí organizada por fecha.</p>
+        </section>
+      </section>
+
+      <!-- =============================================================
+           VIEW 3: CUENTA Y CONFIGURACIÓN
+      ============================================================= -->
+      <section id="view-cuenta" class="view-section hidden">
+        <div class="page-head">
+          <div>
+            <h2 class="page-title">Cuenta y preferencias</h2>
+            <p class="page-subtitle" id="account-email-subtitle">usuario@correo.com</p>
+          </div>
+          <button type="button" class="btn btn--danger-outline btn--sm" id="btn-sign-out">
+            Cerrar sesión
+          </button>
+        </div>
+
+        <div class="settings-grid">
+          <!-- Profile Form -->
+          <section class="card">
+            <h3 class="section-title">Perfil y moneda</h3>
+            <form id="profile-form" class="form-stack" novalidate>
+              <div class="field">
+                <label class="field__label" for="prof-name">Nombre visible</label>
+                <input id="prof-name" type="text" class="input" maxlength="40" required />
+                <p class="field__error" data-error-for="prof-name"></p>
+              </div>
+
+              <div class="field">
+                <label class="field__label" for="prof-currency">Moneda</label>
+                <select id="prof-currency" class="input select">
+                  <option value="₡" selected>₡ (Colones)</option>
+                  <option value="$">$ (USD / Pesos)</option>
+                  <option value="MX$">MX$ (Peso MX)</option>
+                  <option value="€">€ (Euro)</option>
+                  <option value="COP$">COP$ (Peso CO)</option>
+                  <option value="S/">S/ (Sol PE)</option>
+                  <option value="Q">Q (Quetzal)</option>
+                  <option value="ARS$">ARS$ (Peso AR)</option>
+                  <option value="£">£ (Libra)</option>
+                </select>
+              </div>
+
+              <button type="submit" class="btn btn--primary">Guardar cambios</button>
+            </form>
+          </section>
+
+          <!-- User Saved Categories Management -->
+          <section class="card">
+            <h3 class="section-title">Mis categorías guardadas</h3>
+            <p class="muted-copy" style="margin-top:6px;">
+              Se guardan automáticamente cuando agregas productos. Puedes eliminar las que ya no uses.
+            </p>
+            <div id="account-categories-list" class="saved-cats" style="margin-top:12px;"></div>
+          </section>
+
+          <!-- Backup & Restore -->
+          <section class="card">
+            <h3 class="section-title">Respaldo de datos (JSON)</h3>
+            <p class="muted-copy">
+              Descarga una copia de tu lista actual e historial, o importa un respaldo validado desde otro dispositivo.
+            </p>
+            <div class="btn-row">
+              <button type="button" class="btn btn--outline" id="btn-export-backup">Exportar respaldo</button>
+              <label class="btn btn--ghost file-btn">
+                Importar respaldo
+                <input type="file" id="input-import-backup" accept="application/json,.json" hidden />
+              </label>
+            </div>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-nav" aria-label="Navegación móvil">
+      <button type="button" class="mobile-nav__btn is-active" data-nav="compra">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+        <span>Compra</span>
+      </button>
+      <button type="button" class="mobile-nav__btn" data-nav="historial">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        <span>Historial</span>
+      </button>
+      <button type="button" class="mobile-nav__btn" data-nav="cuenta">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        <span>Cuenta</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 1: CONFIRM REAL PRICE (Check-off / Edit Checked Item)
+  =================================================================== -->
+  <div class="modal-backdrop hidden" id="modal-checkoff" role="dialog" aria-modal="true" aria-labelledby="checkoff-title">
+    <div class="modal">
+      <div class="modal__head">
+        <div>
+          <span class="modal__eyebrow" id="checkoff-category">Categoría</span>
+          <h3 class="modal__title" id="checkoff-title">Confirmar precio real</h3>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-checkoff" aria-label="Cerrar">✕</button>
+      </div>
+
+      <form id="checkoff-form" class="form-stack" novalidate>
+        <div class="segmented segmented--sm" role="radiogroup" aria-label="Modo de ingreso de precio">
+          <button type="button" class="segmented__btn is-active" data-pricing-mode="unit" id="btn-price-mode-unit">
+            Precio por unidad
+          </button>
+          <button type="button" class="segmented__btn" data-pricing-mode="total" id="btn-price-mode-total">
+            Precio total paquete
+          </button>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field__label" for="checkoff-qty" id="checkoff-qty-label">Cantidad</label>
+            <div class="stepper">
+              <button type="button" class="stepper__btn" id="btn-qty-minus" aria-label="Disminuir">−</button>
+              <input id="checkoff-qty" type="text" inputmode="decimal" class="input tabular stepper__input" required />
+              <button type="button" class="stepper__btn" id="btn-qty-plus" aria-label="Aumentar">+</button>
+            </div>
+            <p class="field__error" data-error-for="checkoff-qty"></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="checkoff-price" id="checkoff-price-label">Precio real</label>
+            <input id="checkoff-price" type="text" inputmode="decimal" class="input input--lg tabular" placeholder="0.00" required />
+            <p class="field__error" data-error-for="checkoff-price"></p>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="checkoff-is-free" />
+          <span>Es gratis / 2x1 / Cupón ($0.00)</span>
+        </label>
+
+        <!-- Live Budget Impact Box -->
+        <div class="impact-box" id="checkoff-impact">
+          <div class="impact-row">
+            <span>Subtotal este artículo</span>
+            <strong class="tabular" id="impact-line-total">$0.00</strong>
+          </div>
+          <div class="impact-row">
+            <span>Nuevo total en carrito</span>
+            <strong class="tabular" id="impact-cart-total">$0.00</strong>
+          </div>
+          <div class="impact-row impact-row--highlight">
+            <span id="impact-rem-label">Te quedará del presupuesto</span>
+            <strong class="tabular" id="impact-remaining">$0.00</strong>
+          </div>
+        </div>
+
+        <div class="modal__foot">
+          <button type="button" class="btn btn--danger-outline hidden" id="btn-uncheck-item">Desmarcar</button>
+          <div class="modal__foot-right">
+            <button type="button" class="btn btn--ghost" data-close-modal="modal-checkoff">Cancelar</button>
+            <button type="submit" class="btn btn--primary" id="btn-confirm-checkoff">Confirmar y Tachar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 2: ADD UNPLANNED ITEM DIRECTLY IN SUPERMARKET
+  =================================================================== -->
+  <div class="modal-backdrop hidden" id="modal-unplanned" role="dialog" aria-modal="true" aria-labelledby="unplanned-title">
+    <div class="modal">
+      <div class="modal__head">
+        <div>
+          <span class="modal__eyebrow">En el Súper</span>
+          <h3 class="modal__title" id="unplanned-title">Agregar artículo imprevisto</h3>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-unplanned" aria-label="Cerrar">✕</button>
+      </div>
+
+      <form id="unplanned-form" class="form-stack" novalidate>
+        <div class="field">
+          <label class="field__label" for="unp-name">Producto</label>
+          <input id="unp-name" type="text" class="input" list="past-products-datalist" placeholder="Ej. Café molido" maxlength="60" required />
+          <p class="field__error" data-error-for="unp-name"></p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field__label" for="unp-qty">Cantidad</label>
+            <input id="unp-qty" type="text" inputmode="decimal" class="input tabular" value="1" required />
+            <p class="field__error" data-error-for="unp-qty"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="unp-unit">Unidad</label>
+            <select id="unp-unit" class="input select"></select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field__label" for="unp-category">Categoría</label>
+            <input id="unp-category" type="text" class="input" list="user-categories-datalist" placeholder="Ej. Verduras..." maxlength="35" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="unp-price">Precio real / unidad</label>
+            <input id="unp-price" type="text" inputmode="decimal" class="input tabular" placeholder="0.00" required />
+            <p class="field__error" data-error-for="unp-price"></p>
+          </div>
+        </div>
+
+        <label class="checkbox-row">
+          <input type="checkbox" id="unp-is-free" />
+          <span>Es gratis / Promoción ($0.00)</span>
+        </label>
+
+        <div class="modal__foot">
+          <span></span>
+          <div class="modal__foot-right">
+            <button type="button" class="btn btn--ghost" data-close-modal="modal-unplanned">Cancelar</button>
+            <button type="submit" class="btn btn--primary">Sumar al carrito</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 3: EDIT PLANNED ITEM
+  =================================================================== -->
+  <div class="modal-backdrop hidden" id="modal-edit-item" role="dialog" aria-modal="true" aria-labelledby="edit-item-title">
+    <div class="modal">
+      <div class="modal__head">
+        <h3 class="modal__title" id="edit-item-title">Editar producto</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-edit-item" aria-label="Cerrar">✕</button>
+      </div>
+
+      <form id="edit-item-form" class="form-stack" novalidate>
+        <div class="field">
+          <label class="field__label" for="edit-name">Producto</label>
+          <input id="edit-name" type="text" class="input" maxlength="60" required />
+          <p class="field__error" data-error-for="edit-name"></p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field__label" for="edit-qty">Cantidad</label>
+            <input id="edit-qty" type="text" inputmode="decimal" class="input tabular" required />
+            <p class="field__error" data-error-for="edit-qty"></p>
+          </div>
+          <div class="field">
+            <label class="field__label" for="edit-unit">Unidad</label>
+            <select id="edit-unit" class="input select"></select>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field__label" for="edit-category">Categoría</label>
+            <input id="edit-category" type="text" class="input" list="user-categories-datalist" placeholder="Ej. Verduras..." maxlength="35" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label class="field__label" for="edit-est-price">Precio est. / unidad</label>
+            <input id="edit-est-price" type="text" inputmode="decimal" class="input tabular" placeholder="Opcional" />
+            <p class="field__error" data-error-for="edit-est-price"></p>
+          </div>
+        </div>
+
+        <div class="modal__foot">
+          <button type="button" class="btn btn--danger-outline" id="btn-delete-editing-item">Eliminar</button>
+          <div class="modal__foot-right">
+            <button type="button" class="btn btn--ghost" data-close-modal="modal-edit-item">Cancelar</button>
+            <button type="submit" class="btn btn--primary">Guardar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 4: EDIT SESSION TITLE & BUDGET
+  =================================================================== -->
+  <div class="modal-backdrop hidden" id="modal-session" role="dialog" aria-modal="true" aria-labelledby="session-modal-title">
+    <div class="modal modal--sm">
+      <div class="modal__head">
+        <h3 class="modal__title" id="session-modal-title">Ajustar lista y presupuesto</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-session" aria-label="Cerrar">✕</button>
+      </div>
+
+      <form id="session-form" class="form-stack" novalidate>
+        <div class="field">
+          <label class="field__label" for="sess-title">Nombre de esta compra</label>
+          <input id="sess-title" type="text" class="input" maxlength="60" placeholder="Ej. Despensa quincenal" required />
+          <p class="field__error" data-error-for="sess-title"></p>
+        </div>
+
+        <div class="field">
+          <label class="field__label" for="sess-budget">Presupuesto de hoy</label>
+          <input id="sess-budget" type="text" inputmode="decimal" class="input input--lg tabular" placeholder="Ej. 45000" required />
+          <p class="field__error" data-error-for="sess-budget"></p>
+        </div>
+
+        <div class="modal__foot">
+          <span></span>
+          <div class="modal__foot-right">
+            <button type="button" class="btn btn--ghost" data-close-modal="modal-session">Cancelar</button>
+            <button type="submit" class="btn btn--primary">Actualizar</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 5: FINALIZE PURCHASE & SAVE TO HISTORY
+  =================================================================== -->
+  <div class="modal-backdrop hidden" id="modal-finalize" role="dialog" aria-modal="true" aria-labelledby="finalize-title">
+    <div class="modal">
+      <div class="modal__head">
+        <div>
+          <span class="modal__eyebrow">Cierre de compra</span>
+          <h3 class="modal__title" id="finalize-title">Finalizar y guardar en historial</h3>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-finalize" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div class="impact-box" id="finalize-summary-box">
+        <div class="impact-row">
+          <span>Total real a pagar</span>
+          <strong class="tabular" id="fin-spent">$0.00</strong>
+        </div>
+        <div class="impact-row">
+          <span>Presupuesto asignado</span>
+          <strong class="tabular" id="fin-budget">$0.00</strong>
+        </div>
+        <div class="impact-row impact-row--highlight">
+          <span id="fin-diff-label">Ahorro</span>
+          <strong class="tabular" id="fin-diff">$0.00</strong>
+        </div>
+      </div>
+
+      <form id="finalize-form" class="form-stack" novalidate>
+        <div class="field">
+          <label class="field__label" for="fin-title">Nombre del registro</label>
+          <input id="fin-title" type="text" class="input" maxlength="60" required />
+          <p class="field__error" data-error-for="fin-title"></p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field__label" for="fin-store">Supermercado / Tienda (opcional)</label>
+            <input id="fin-store" type="text" class="input" list="past-stores-datalist" placeholder="Ej. Walmart, Mercado..." maxlength="50" />
+            <datalist id="past-stores-datalist"></datalist>
+            <p class="field__error" data-error-for="fin-store"></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="fin-date">Fecha</label>
+            <input id="fin-date" type="date" class="input" required />
+            <p class="field__error" data-error-for="fin-date"></p>
+          </div>
+        </div>
+
+        <div id="fin-pending-choice" class="pending-choice hidden">
+          <p class="pending-choice__title" id="fin-pending-msg"></p>
+          <label class="radio-row">
+            <input type="radio" name="pendingAction" value="keep" checked />
+            <span>Conservar los artículos pendientes para mi próxima lista</span>
+          </label>
+          <label class="radio-row">
+            <input type="radio" name="pendingAction" value="discard" />
+            <span>Descartar pendientes y empezar lista vacía</span>
+          </label>
+        </div>
+
+        <p class="form-alert hidden" id="finalize-form-error" role="alert"></p>
+
+        <div class="modal__foot">
+          <span></span>
+          <div class="modal__foot-right">
+            <button type="button" class="btn btn--ghost" data-close-modal="modal-finalize">Volver</button>
+            <button type="submit" class="btn btn--primary" id="btn-submit-finalize">Guardar compra</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 6: RECEIPT DETAIL (HISTORY)
+  =================================================================== -->
+  <div class="modal-backdrop hidden" id="modal-receipt" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+    <div class="modal modal--lg">
+      <div class="modal__head">
+        <div>
+          <span class="modal__eyebrow" id="receipt-meta">Fecha · Tienda</span>
+          <h3 class="modal__title" id="receipt-title">Detalle de compra</h3>
+        </div>
+        <button type="button" class="icon-btn" data-close-modal="modal-receipt" aria-label="Cerrar">✕</button>
+      </div>
+
+      <div id="receipt-body" class="receipt-body"></div>
+
+      <div class="modal__foot no-print">
+        <button type="button" class="btn btn--danger-outline" id="btn-receipt-delete">Eliminar</button>
+        <div class="modal__foot-right">
+          <button type="button" class="btn btn--outline" id="btn-receipt-print">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect width="12" height="8" x="6" y="14"/></svg>
+            Imprimir / PDF
+          </button>
+          <button type="button" class="btn btn--primary" id="btn-receipt-reuse">Reutilizar lista</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL: CALCULATOR
+  =================================================================== -->
+  <div class="modal-backdrop hidden" id="modal-calculator" role="dialog" aria-modal="true" aria-labelledby="calc-title">
+    <div class="modal modal--sm">
+      <div class="modal__head">
+        <h3 class="modal__title" id="calc-title">Calculadora</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-calculator" aria-label="Cerrar">✕</button>
+      </div>
+      <div class="calc-screen">
+        <div class="calc-expr tabular" id="calc-expr">&nbsp;</div>
+        <div class="calc-display tabular" id="calc-display">0</div>
+      </div>
+      <div class="calc-grid" id="calc-grid">
+        <button type="button" class="calc-btn calc-btn--muted" data-calc="C">C</button>
+        <button type="button" class="calc-btn calc-btn--muted" data-calc="DEL">⌫</button>
+        <button type="button" class="calc-btn calc-btn--muted" data-calc="%">%</button>
+        <button type="button" class="calc-btn calc-btn--op" data-calc="/">÷</button>
+
+        <button type="button" class="calc-btn" data-calc="7">7</button>
+        <button type="button" class="calc-btn" data-calc="8">8</button>
+        <button type="button" class="calc-btn" data-calc="9">9</button>
+        <button type="button" class="calc-btn calc-btn--op" data-calc="*">×</button>
+
+        <button type="button" class="calc-btn" data-calc="4">4</button>
+        <button type="button" class="calc-btn" data-calc="5">5</button>
+        <button type="button" class="calc-btn" data-calc="6">6</button>
+        <button type="button" class="calc-btn calc-btn--op" data-calc="-">−</button>
+
+        <button type="button" class="calc-btn" data-calc="1">1</button>
+        <button type="button" class="calc-btn" data-calc="2">2</button>
+        <button type="button" class="calc-btn" data-calc="3">3</button>
+        <button type="button" class="calc-btn calc-btn--op" data-calc="+">+</button>
+
+        <button type="button" class="calc-btn calc-btn--wide" data-calc="0">0</button>
+        <button type="button" class="calc-btn" data-calc=".">.</button>
+        <button type="button" class="calc-btn calc-btn--eq" data-calc="=">=</button>
+      </div>
+      <button type="button" class="btn btn--outline btn--full" id="btn-calc-copy">Copiar resultado</button>
+    </div>
+  </div>
+
+  <!-- ===================================================================
+       MODAL 7: GENERIC CONFIRMATION DIALOG
+  =================================================================== -->
+  <div class="modal-backdrop hidden" id="modal-confirm" role="alertdialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal modal--sm">
+      <div class="modal__head">
+        <h3 class="modal__title" id="confirm-title">Confirmar acción</h3>
+        <button type="button" class="icon-btn" data-close-modal="modal-confirm" aria-label="Cerrar">✕</button>
+      </div>
+      <p class="muted-copy" id="confirm-message"></p>
+      <div class="modal__foot">
+        <span></span>
+        <div class="modal__foot-right">
+          <button type="button" class="btn btn--ghost" id="btn-confirm-cancel">Cancelar</button>
+          <button type="button" class="btn btn--dark" id="btn-confirm-ok">Confirmar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Firebase Compat SDKs (loaded gracefully; app works offline in Local mode if unreachable) -->
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js" defer></script>
+
+  <!-- KART Modular App Scripts -->
+  <script src="./js/validators.js" defer></script>
+  <script src="./js/store.js" defer></script>
+  <script src="./js/app.js" defer></script>
+</body>
+</html>
